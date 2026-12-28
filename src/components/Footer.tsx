@@ -70,7 +70,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 { id: 'home' as PageRoute, label: 'Trang Chủ' },
                 { id: 'menu' as PageRoute, label: 'Thực Đơn' },
                 { id: 'about' as PageRoute, label: 'Giới Thiệu' },
-                { id: 'reserve' as PageRoute, label: 'Đặt Bàn' },
                 { id: 'orders' as PageRoute, label: 'Đơn Hàng' },
               ].map((item) => (
                 <li key={item.id}>
@@ -191,7 +190,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 { id: 'home' as PageRoute, label: 'Trang Chủ' },
                 { id: 'menu' as PageRoute, label: 'Thực Đơn & Đặt Món' },
                 { id: 'about' as PageRoute, label: 'Giới Thiệu JAPA' },
-                { id: 'reserve' as PageRoute, label: 'Đặt Bàn Tặng Hàu Nướng' },
                 { id: 'orders' as PageRoute, label: 'Tra Cứu Đơn Hàng' },
               ].map((item) => (
                 <li key={item.id}>

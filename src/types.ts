@@ -1,4 +1,4 @@
-export type PageRoute = 'home' | 'menu' | 'about' | 'reserve' | 'orders' | 'admin';
+export type PageRoute = 'home' | 'menu' | 'about' | 'orders' | 'admin';
 
 export type FulfillmentMode = 'delivery' | 'pickup' | 'dinein';
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ShoppingBag, Calendar, Menu, X, ReceiptText } from 'lucide-react';
+import { ShoppingBag, Menu, X, ReceiptText } from 'lucide-react';
 import type { PageRoute } from '../types';
 import { JAPA_INFO, formatVND } from '../data/menuData';
 import { JapaOfficialLogo } from './FanpageMotifs';
@@ -43,7 +43,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'home', label: 'Trang Chủ', jp: 'ホーム' },
     { id: 'menu', label: 'Thực Đơn & Đặt Món', jp: 'お品書き' },
     { id: 'about', label: 'Giới Thiệu', jp: '物語' },
-    { id: 'reserve', label: 'Đặt Bàn', jp: 'ご予約' },
   ];
 
   const handleNav = (id: PageRoute) => {
@@ -105,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <button
               onClick={() => handleNav('orders')}
-              title="Đơn hàng & Đặt bàn của tôi"
+              title="Đơn hàng của tôi"
               className={`relative flex items-center gap-1.5 px-3 py-2 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 currentPage === 'orders'
                   ? 'border-[#F7D774] text-[#F7D774] bg-[#D49B27]/12'
@@ -119,14 +118,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {ordersCount}
                 </span>
               )}
-            </button>
-
-            <button
-              onClick={() => handleNav('reserve')}
-              className="hidden md:flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium tracking-wider uppercase border border-[#D49B27]/55 text-[#FDE68A] hover:bg-[#D49B27] hover:text-[#0A0605] transition-all duration-300 cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Calendar className="w-3.5 h-3.5 shrink-0" />
-              <span>Đặt Bàn</span>
             </button>
 
             <button
@@ -216,7 +207,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   currentPage === 'orders' ? 'text-[#F7D774]' : 'text-[#F5F2EB]'
                 }`}
               >
-                Đơn Hàng &amp; Đặt Bàn ({ordersCount})
+                Đơn Hàng Của Tôi ({ordersCount})
               </span>
               <span className="font-jp text-[11px] sm:text-xs text-[#B8AA99] shrink-0">履歴</span>
             </button>

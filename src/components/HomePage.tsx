@@ -696,15 +696,8 @@ export const HomePage: React.FC<HomePageProps> = ({
               >
                 <button
                   type="button"
-                  onClick={() => nav('reserve')}
-                  className="shrink-0 py-3 px-5 bg-[#B91C1C] hover:bg-[#991B1B] text-[#FFFFFF] text-[11px] font-bold uppercase tracking-[0.14em] whitespace-nowrap text-center cursor-pointer shadow-lg shadow-[#B91C1C]/35"
-                >
-                  Đặt Bàn
-                </button>
-                <button
-                  type="button"
                   onClick={() => nav('menu')}
-                  className="flex-1 py-3 px-3 bg-[#0A0605]/75 hover:bg-[#D49B27] border border-[#D49B27]/65 text-[#FDE68A] hover:text-[#0A0605] text-[11px] font-semibold uppercase tracking-[0.1em] whitespace-nowrap text-center cursor-pointer"
+                  className="py-3 px-6 bg-[#B91C1C] hover:bg-[#991B1B] text-[#FFFFFF] text-[11px] font-bold uppercase tracking-[0.14em] whitespace-nowrap text-center cursor-pointer shadow-lg shadow-[#B91C1C]/35"
                 >
                   Khám Phá Thực Đơn
                 </button>
@@ -920,18 +913,18 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
                 </div>
 
-                {/* Bottom-right Distinctive Interactive Reservation Pill */}
+                {/* Bottom-right Distinctive Interactive Menu Pill */}
                 <button
                   type="button"
-                  onClick={() => nav('reserve')}
+                  onClick={() => nav('menu')}
                   className="group absolute bottom-0 right-2 sm:bottom-0 sm:right-3 z-20 flex items-center gap-2 sm:gap-3 pl-3 pr-2.5 py-2 sm:pl-4 sm:pr-3.5 sm:py-2.5 bg-[#0E0907] hover:bg-[#1A0D0A] border border-[#D49B27]/65 hover:border-[#F7D774] shadow-2xl shadow-black/90 transition-all cursor-pointer"
                 >
                   <span className="text-left leading-tight">
                     <span className="block text-[8px] sm:text-[9px] uppercase tracking-[0.18em] sm:tracking-[0.22em] text-[#F7D774]">
-                      Ưu đãi đặt trước
+                      Ẩm thực Nhật Bản
                     </span>
                     <span className="block font-display text-xs sm:text-base text-[#FFFFFF] tracking-wide">
-                      Đặt Bàn &bull; Tặng Hàu Nướng
+                      Khám Phá Thực Đơn
                     </span>
                   </span>
                   <span className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center bg-[#B91C1C] group-hover:bg-[#991B1B] text-white transition-colors">

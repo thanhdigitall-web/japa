@@ -32,7 +32,6 @@ import { Footer } from './components/Footer';
 import { HomePage } from './components/HomePage';
 import { MenuPage } from './components/MenuPage';
 import { AboutPage } from './components/AboutPage';
-import { ReservePage } from './components/ReservePage';
 import { OrdersPage } from './components/OrdersPage';
 import { AdminPage } from './components/AdminPage';
 import { DishModal } from './components/DishModal';
@@ -52,7 +51,6 @@ const ROUTE_TO_PATH: Record<PageRoute, string> = {
   home: '/',
   menu: '/menu',
   about: '/about',
-  reserve: '/reserve',
   orders: '/orders',
   admin: '/admin',
 };
@@ -63,7 +61,6 @@ function getInitialPage(): PageRoute {
     if (path === '/admin' || window.location.hash === '#admin') return 'admin';
     if (path === '/menu') return 'menu';
     if (path === '/about') return 'about';
-    if (path === '/reserve') return 'reserve';
     if (path === '/orders') return 'orders';
   }
   return 'home';
@@ -291,10 +288,6 @@ export function App() {
     setAppliedPromo('');
   };
 
-  const handleConfirmReservation = (res: ReservationRecord) => {
-    setReservations((prev) => [res, ...prev]);
-  };
-
   const handleAdvanceOrderStatus = async (orderId: string) => {
     try {
       const updated = await advanceOrderStatusApi(orderId);
@@ -379,12 +372,6 @@ export function App() {
           />
         )}
         {currentPage === 'about' && <AboutPage onNavigate={navigateTo} />}
-        {currentPage === 'reserve' && (
-          <ReservePage
-            onConfirmReservation={handleConfirmReservation}
-            onNavigate={navigateTo}
-          />
-        )}
         {currentPage === 'orders' && (
           <OrdersPage
             orders={orders}

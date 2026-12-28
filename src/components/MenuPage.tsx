@@ -1,21 +1,14 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Search,
-  Truck,
-  Store,
   Plus,
   Clock,
   X,
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  Utensils,
 } from 'lucide-react';
 import type { CategoryId, FulfillmentMode, MenuItem } from '../types';
 import {
   MENU_CATEGORIES,
   MENU_ITEMS,
-  ORIGINAL_MENU_PAGES,
   formatVND,
   type MenuCategory,
 } from '../data/menuData';
@@ -45,30 +38,11 @@ const SHORT_CATEGORY_LABELS: Partial<Record<CategoryId, string>> = {
 export const MenuPage: React.FC<MenuPageProps> = ({
   menuItems = MENU_ITEMS,
   menuCategories = MENU_CATEGORIES,
-  fulfillment,
-  onChangeFulfillment,
   onSelectDish,
   onQuickAdd,
 }) => {
   const [activeCategory, setActiveCategory] = useState<CategoryId>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [menuBookOpen, setMenuBookOpen] = useState(false);
-  const [bookPageIndex, setBookPageIndex] = useState(0);
-
-  useEffect(() => {
-    if (!menuBookOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuBookOpen(false);
-      if (e.key === 'ArrowLeft') {
-        setBookPageIndex((i) => (i - 1 + ORIGINAL_MENU_PAGES.length) % ORIGINAL_MENU_PAGES.length);
-      }
-      if (e.key === 'ArrowRight') {
-        setBookPageIndex((i) => (i + 1) % ORIGINAL_MENU_PAGES.length);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [menuBookOpen]);
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -91,79 +65,12 @@ export const MenuPage: React.FC<MenuPageProps> = ({
       <section className="bg-japa-wood border-b border-[#D49B27]/20 py-4 sm:py-6 relative overflow-hidden">
         <SeigaihaCornerWaves className="w-64 h-40 absolute right-0 bottom-0 opacity-45" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-            <div className="flex items-center justify-between gap-3 lg:block">
-              <h1 className="font-display text-xl sm:text-4xl text-[#FFFFFF] leading-tight flex flex-wrap items-baseline gap-1.5 sm:gap-2">
-                <span>Thực Đơn</span>
-                <span className="font-script text-gold-foil text-2xl sm:text-5xl font-bold">
-                  JAPA
-                </span>
-              </h1>
-
-              {/* Mobile-only compact Menu Gốc button aligned with title */}
-              <button
-                onClick={() => {
-                  setBookPageIndex(0);
-                  setMenuBookOpen(true);
-                }}
-                className="sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-[#D49B27]/55 bg-[#0A0605]/85 hover:bg-[#D49B27] hover:text-[#0A0605] text-[#FDE68A] text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-              >
-                <BookOpen className="w-3 h-3" />
-                <span>Menu Gốc</span>
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto sm:self-start lg:self-auto">
-              {/* Desktop 24-Page Original Menu Book Trigger (unchanged) */}
-              <button
-                onClick={() => {
-                  setBookPageIndex(0);
-                  setMenuBookOpen(true);
-                }}
-                className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2.5 border border-[#D49B27]/55 bg-[#0A0605]/85 hover:bg-[#D49B27] hover:text-[#0A0605] text-[#FDE68A] text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
-              >
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>Menu Gốc</span>
-              </button>
-
-              {/* Fulfillment Toggle: Delivery / Pickup / Dine-in */}
-              <div className="bg-[#0A0605] border border-[#D49B27]/35 p-1 w-full sm:w-auto grid sm:inline-grid grid-cols-3 gap-1">
-                <button
-                  onClick={() => onChangeFulfillment('delivery')}
-                  className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
-                    fulfillment === 'delivery'
-                      ? 'bg-[#B91C1C] text-[#FFFFFF]'
-                      : 'text-[#C2B6A6] hover:text-[#FFFFFF]'
-                  }`}
-                >
-                  <Truck className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                  <span>Giao Hàng</span>
-                </button>
-                <button
-                  onClick={() => onChangeFulfillment('pickup')}
-                  className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
-                    fulfillment === 'pickup'
-                      ? 'bg-[#D49B27] text-[#0A0605] font-semibold'
-                      : 'text-[#C2B6A6] hover:text-[#FFFFFF]'
-                  }`}
-                >
-                  <Store className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                  <span>Mang Về</span>
-                </button>
-                <button
-                  onClick={() => onChangeFulfillment('dinein')}
-                  className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
-                    fulfillment === 'dinein'
-                      ? 'bg-[#D49B27] text-[#0A0605] font-semibold'
-                      : 'text-[#C2B6A6] hover:text-[#FFFFFF]'
-                  }`}
-                >
-                  <Utensils className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                  <span>Tại Bàn</span>
-                </button>
-              </div>
-            </div>
-          </div>
+          <h1 className="font-display text-xl sm:text-4xl text-[#FFFFFF] leading-tight flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+            <span>Thực Đơn</span>
+            <span className="font-script text-gold-foil text-2xl sm:text-5xl font-bold">
+              JAPA
+            </span>
+          </h1>
         </div>
       </section>
 
@@ -396,80 +303,6 @@ export const MenuPage: React.FC<MenuPageProps> = ({
           </>
         )}
       </div>
-
-      {/* 24-PAGE ORIGINAL MENU BOOK LIGHTBOX */}
-      {menuBookOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-6"
-          onClick={() => setMenuBookOpen(false)}
-        >
-          <div
-            className="w-full max-w-5xl flex items-center justify-between gap-4 pb-3 border-b border-[#D49B27]/30"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div>
-              <p className="font-display text-xl text-[#F7D774]">
-                Quyển Menu Gốc JAPA ({bookPageIndex + 1} / {ORIGINAL_MENU_PAGES.length})
-              </p>
-              <p className="text-xs text-[#D6CBB9]">{ORIGINAL_MENU_PAGES[bookPageIndex].label}</p>
-            </div>
-            <button
-              onClick={() => setMenuBookOpen(false)}
-              className="p-2 border border-[#D49B27]/40 text-[#F7D774] hover:bg-[#B91C1C] hover:text-white cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          <div
-            className="flex-1 w-full max-w-5xl flex items-center justify-center gap-3 my-4 min-h-0"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={() =>
-                setBookPageIndex((i) => (i - 1 + ORIGINAL_MENU_PAGES.length) % ORIGINAL_MENU_PAGES.length)
-              }
-              className="p-3 bg-[#140D0A] border border-[#D49B27]/40 text-[#F7D774] hover:bg-[#B91C1C] hover:text-white cursor-pointer shrink-0"
-              aria-label="Trang trước"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-
-            <img
-              src={ORIGINAL_MENU_PAGES[bookPageIndex].src}
-              alt={ORIGINAL_MENU_PAGES[bookPageIndex].label}
-              className="max-h-[70vh] max-w-full object-contain border border-[#D49B27]/35 shadow-2xl"
-            />
-
-            <button
-              onClick={() => setBookPageIndex((i) => (i + 1) % ORIGINAL_MENU_PAGES.length)}
-              className="p-3 bg-[#140D0A] border border-[#D49B27]/40 text-[#F7D774] hover:bg-[#B91C1C] hover:text-white cursor-pointer shrink-0"
-              aria-label="Trang sau"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </div>
-
-          <div
-            className="w-full max-w-5xl flex gap-2 overflow-x-auto pb-1 no-scrollbar"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {ORIGINAL_MENU_PAGES.map((p, idx) => (
-              <button
-                key={p.src}
-                onClick={() => setBookPageIndex(idx)}
-                className={`shrink-0 px-2.5 py-1.5 text-[11px] border cursor-pointer transition-colors ${
-                  idx === bookPageIndex
-                    ? 'bg-[#B91C1C] border-[#F7D774] text-[#FFFFFF] font-semibold'
-                    : 'bg-[#140D0A] border-white/15 text-[#B8AA99] hover:text-white'
-                }`}
-              >
-                {p.label.split(' · ')[0]}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 };

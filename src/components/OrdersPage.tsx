@@ -11,7 +11,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import type { OrderRecord, OrderStatus, PageRoute, ReservationRecord } from '../types';
-import { formatVND } from '../data/menuData';
+import { JAPA_INFO, formatVND } from '../data/menuData';
 
 interface OrdersPageProps {
   orders: OrderRecord[];
@@ -225,13 +225,15 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
             <p className="text-xs text-[#A69C8E]">
               Giữ chỗ tại Quầy Sushi Bar Mở, Sảnh Cây Phong Đỏ hoặc Bàn Vòm Trăng VIP ngay hôm nay.
             </p>
-            <button
-              onClick={() => onNavigate('reserve')}
+            <a
+              href={JAPA_INFO.zaloUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3 bg-[#C8A267] text-[#0E0D0C] text-xs font-bold uppercase tracking-widest cursor-pointer"
             >
-              <span>Đặt Bàn Ngay</span>
+              <span>Liên Hệ Zalo Đặt Bàn</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </a>
           </div>
         ) : (
           <div className="space-y-4">

@@ -6,7 +6,6 @@ import {
   Flame,
   Sparkles,
   Utensils,
-  Calendar,
   ExternalLink,
 } from 'lucide-react';
 import type { PageRoute } from '../types';
@@ -305,13 +304,6 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                 <Utensils className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>Xem Thực Đơn &amp; Đặt Món</span>
                 <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              </button>
-              <button
-                onClick={() => nav('reserve')}
-                className="inline-flex items-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3.5 border border-[#D49B27]/65 text-[#FDE68A] hover:bg-[#D49B27] hover:text-[#0A0605] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.2em] transition-colors cursor-pointer"
-              >
-                <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                <span>Đặt Bàn Tặng Hàu Nướng</span>
               </button>
               <a
                 href={JAPA_INFO.facebookUrl}
