@@ -31,6 +31,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './components/HomePage';
 import { MenuPage } from './components/MenuPage';
+import { MenuBookPage } from './components/MenuBookPage';
 import { AboutPage } from './components/AboutPage';
 import { OrdersPage } from './components/OrdersPage';
 import { AdminPage } from './components/AdminPage';
@@ -50,6 +51,7 @@ function loadJSON<T>(key: string, fallback: T): T {
 const ROUTE_TO_PATH: Record<PageRoute, string> = {
   home: '/',
   menu: '/menu',
+  order: '/order',
   about: '/about',
   orders: '/orders',
   admin: '/admin',
@@ -60,6 +62,7 @@ function getInitialPage(): PageRoute {
     const path = window.location.pathname.replace(/\/+$/, '') || '/';
     if (path === '/admin' || window.location.hash === '#admin') return 'admin';
     if (path === '/menu') return 'menu';
+    if (path === '/order') return 'order';
     if (path === '/about') return 'about';
     if (path === '/orders') return 'orders';
   }
@@ -355,12 +358,14 @@ export function App() {
         {currentPage === 'home' && (
           <HomePage
             menuItems={menuItems}
+            promoMap={promoMap}
             onNavigate={navigateTo}
             onSelectDish={setActiveDish}
             onQuickAdd={handleQuickAdd}
           />
         )}
-        {currentPage === 'menu' && (
+        {currentPage === 'menu' && <MenuBookPage onNavigate={navigateTo} />}
+        {currentPage === 'order' && (
           <MenuPage
             menuItems={menuItems}
             menuCategories={menuCategories}

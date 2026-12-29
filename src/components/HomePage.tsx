@@ -5,10 +5,19 @@ import {
   Plus,
   Send,
   CheckCircle2,
+  Tag,
+  Copy,
+  Check,
+  Sparkles,
 } from 'lucide-react';
 import type { MenuItem, PageRoute } from '../types';
-import { MENU_ITEMS, formatVND } from '../data/menuData';
-import { createReviewApi, fetchReviewsApi, type GuestReview } from '../services/api';
+import { MENU_ITEMS, PROMO_CODES, formatVND } from '../data/menuData';
+import {
+  createReviewApi,
+  fetchReviewsApi,
+  type GuestReview,
+  type PromoItem,
+} from '../services/api';
 import {
   GoldKnotDivider,
   SeigaihaCornerWaves,
@@ -16,6 +25,7 @@ import {
 
 interface HomePageProps {
   menuItems?: MenuItem[];
+  promoMap?: Record<string, PromoItem>;
   onNavigate: (page: PageRoute) => void;
   onSelectDish: (dish: MenuItem) => void;
   onQuickAdd: (dish: MenuItem) => void;
@@ -74,10 +84,23 @@ const ScrollRevealUp: React.FC<{
 
 export const HomePage: React.FC<HomePageProps> = ({
   menuItems = MENU_ITEMS,
+  promoMap = PROMO_CODES,
   onNavigate,
   onSelectDish,
   onQuickAdd,
 }) => {
+  const activePromos = Object.values(promoMap);
+  const [copiedPromoCode, setCopiedPromoCode] = useState<string | null>(null);
+
+  const handleCopyPromo = (code: string) => {
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(code).catch(() => {});
+    }
+    setCopiedPromoCode(code);
+    window.setTimeout(() => {
+      setCopiedPromoCode((prev) => (prev === code ? null : prev));
+    }, 2000);
+  };
   // Showcase real signature dishes with real photos from JAPA res
   const signatureIds = ['j33', 'j90', 'j40', 'j34', 'j96', 'j50'];
   const featuredDishes = signatureIds
@@ -1050,7 +1073,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               <button
-                onClick={() => nav('menu')}
+                onClick={() => nav('order')}
                 className="group hidden md:inline-flex self-start md:self-auto items-center gap-2.5 px-6 py-3 border border-[#D49B27]/55 text-xs uppercase tracking-[0.18em] whitespace-nowrap text-[#FDE68A] hover:bg-[#D49B27] hover:text-[#0A0605] transition-all cursor-pointer"
               >
                 <span>Xem Đầy Đủ {menuItems.length} Món Có Giá</span>
@@ -1109,7 +1132,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           {/* Mobile-only CTA button placed cleanly below the 2-column dish grid */}
           <div className="mt-8 flex justify-center md:hidden">
             <button
-              onClick={() => nav('menu')}
+              onClick={() => nav('order')}
               className="group inline-flex items-center gap-2 px-5 py-3 border border-[#D49B27]/60 text-[11px] uppercase tracking-[0.14em] whitespace-nowrap text-[#FDE68A] hover:bg-[#D49B27] hover:text-[#0A0605] transition-all cursor-pointer"
             >
               <span>Xem Đầy Đủ {menuItems.length} Món Có Giá</span>
@@ -1238,7 +1261,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <ScrollRevealUp direction="left" delayMs={400}>
                 <div className="flex flex-wrap gap-3 pt-2">
                   <button
-                    onClick={() => nav('menu')}
+                    onClick={() => nav('order')}
                     className="inline-flex items-center gap-2 px-6 py-3 bg-[#B91C1C] hover:bg-[#991B1B] text-[#FFFFFF] text-xs font-semibold uppercase tracking-widest cursor-pointer"
                   >
                     <span>Đặt Cơm Trưa &amp; Japa Bowl</span>
@@ -1330,7 +1353,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             {/* Mobile-only clean 1-line CTA below Lunch dishes */}
             <div className="md:hidden flex justify-center pt-2">
               <button
-                onClick={() => nav('menu')}
+                onClick={() => nav('order')}
                 className="inline-flex items-center gap-2 px-5 py-3 bg-[#B91C1C] hover:bg-[#991B1B] text-[#FFFFFF] text-[11px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap cursor-pointer"
               >
                 <span>Đặt Cơm Trưa &amp; Japa Bowl</span>
@@ -1722,6 +1745,130 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </section>
       </div>
+
+      {/* ====================================================================
+          5.8. ƯU ĐÃI GẦN ĐÂY — LIVE PROMO VOUCHERS FROM ADMIN / MONGODB
+         ==================================================================== */}
+      <section className="relative py-16 lg:py-20 bg-[#0A0605] border-t border-[#D49B27]/20 overflow-hidden">
+        <SeigaihaCornerWaves className="w-72 h-44 absolute -right-8 bottom-0 opacity-45 pointer-events-none" />
+
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 lg:space-y-10">
+          <ScrollRevealUp>
+            <div className="text-center space-y-2">
+              <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs uppercase tracking-[0.18em] text-[#F7D774]">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Tri Ân Thực Khách JAPA</span>
+              </div>
+              <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl text-[#FFFFFF] font-semibold tracking-tight">
+                Ưu Đãi <span className="text-[#D49B27]">Gần Đây</span>
+              </h2>
+              <p className="text-xs sm:text-sm text-[#B8AA99] max-w-xl mx-auto">
+                Sao chép mã ưu đãi và áp dụng ngay trong Giỏ Hàng khi đặt món trực tuyến tại JAPA
+                Đà Nẵng.
+              </p>
+              <GoldKnotDivider className="pt-1" />
+            </div>
+          </ScrollRevealUp>
+
+          {activePromos.length === 0 ? (
+            <div className="max-w-lg mx-auto p-6 sm:p-8 bg-[#120C09] border border-[#D49B27]/25 text-center space-y-2">
+              <Tag className="w-6 h-6 text-[#F7D774] mx-auto" />
+              <p className="font-display text-lg sm:text-xl text-[#FFFFFF]">
+                Các chương trình ưu đãi mới sắp ra mắt
+              </p>
+              <p className="text-xs text-[#9C8F7E]">
+                Quý khách vui lòng theo dõi website hoặc Fanpage JAPA để không bỏ lỡ ưu đãi tiếp
+                theo.
+              </p>
+            </div>
+          ) : (
+            <div
+              className={`grid grid-cols-1 ${
+                activePromos.length === 1
+                  ? 'max-w-lg mx-auto'
+                  : activePromos.length === 2
+                    ? 'md:grid-cols-2 max-w-4xl mx-auto'
+                    : 'md:grid-cols-2 lg:grid-cols-3'
+              } gap-4 sm:gap-6`}
+            >
+              {activePromos.map((promo, idx) => {
+                const isCopied = copiedPromoCode === promo.code;
+                return (
+                  <ScrollRevealUp key={promo.code} delayMs={(idx % 3) * 100} className="h-full">
+                    <div className="group h-full bg-[#120C09] border border-[#D49B27]/35 hover:border-[#F7D774]/80 p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-xl shadow-black/50 transition-all duration-300 relative overflow-hidden">
+                      {/* Decorative corner glow */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-12 -right-12 w-28 h-28 rounded-full bg-[#D49B27]/10 blur-2xl"
+                      />
+
+                      <div className="space-y-3 relative">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#B91C1C] text-[#FFFFFF] text-[11px] font-bold uppercase tracking-wider">
+                            <Tag className="w-3 h-3" />
+                            <span>
+                              {promo.type === 'percent'
+                                ? `Giảm ${promo.value}%`
+                                : `Giảm ${formatVND(promo.value)}`}
+                            </span>
+                          </span>
+                          <span className="text-[11px] text-[#9C8F7E]">
+                            {promo.minOrder > 0
+                              ? `Đơn từ ${formatVND(promo.minOrder)}`
+                              : 'Mọi đơn hàng'}
+                          </span>
+                        </div>
+
+                        <p className="text-sm sm:text-[15px] text-[#F5F2EB] font-medium leading-snug">
+                          {promo.label}
+                        </p>
+                      </div>
+
+                      <div className="pt-3.5 border-t border-dashed border-[#D49B27]/30 flex items-center justify-between gap-2.5 relative">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-mono text-sm sm:text-base font-bold text-[#F7D774] tracking-wider px-2.5 py-1 bg-[#0A0605] border border-[#D49B27]/45">
+                            {promo.code}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyPromo(promo.code)}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium border transition-colors cursor-pointer shrink-0 ${
+                              isCopied
+                                ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-300'
+                                : 'bg-[#1A120E] border-white/15 hover:border-[#F7D774] text-[#E2D8C9] hover:text-[#F7D774]'
+                            }`}
+                          >
+                            {isCopied ? (
+                              <>
+                                <Check className="w-3 h-3" />
+                                <span>Đã chép</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                <span>Sao chép</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => nav('order')}
+                          className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[#FDE68A] hover:text-[#FFFFFF] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                        >
+                          <span>Dùng ngay</span>
+                          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </ScrollRevealUp>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* ====================================================================
           6. GUEST REVIEWS & FEEDBACK MAILBOX (DYNAMIC MONGODB)

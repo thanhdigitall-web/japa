@@ -298,11 +298,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             </div>
             <div className="flex flex-wrap justify-center gap-2.5 sm:gap-4">
               <button
-                onClick={() => nav('menu')}
+                onClick={() => nav('order')}
                 className="inline-flex items-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3.5 bg-[#B91C1C] hover:bg-[#991B1B] text-[#FFFFFF] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.2em] transition-colors cursor-pointer"
               >
                 <Utensils className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                <span>Xem Thực Đơn &amp; Đặt Món</span>
+                <span>Đặt Món Trực Tuyến</span>
                 <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
               <a

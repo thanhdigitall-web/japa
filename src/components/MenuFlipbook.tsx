@@ -5,27 +5,149 @@ import { ORIGINAL_MENU_PAGES } from '../data/menuData';
 const TOTAL_PAGES = ORIGINAL_MENU_PAGES.length;
 const TOTAL_SPREADS = Math.ceil(TOTAL_PAGES / 2);
 
+const CHAPTER_THUMBS: string[] = [
+  '/assets/dishes/banh-xep-nhat.jpg',
+  '/assets/dishes/sashimi-ca-hoi.jpg',
+  '/assets/dishes/sashimi-so-do.jpg',
+  '/assets/dishes/set-sashimi-1.jpg',
+  '/assets/dishes/set-sashimi-dac-biet.jpg',
+  '/assets/dishes/combo-2-nguoi.jpg',
+  '/assets/dishes/samurai-bowl.jpg',
+  '/assets/dishes/cuon-japa-dac-biet.jpg',
+  '/assets/dishes/set-gunkan-aburi.jpg',
+  '/assets/dishes/nigiri-so-diep-nhat.jpg',
+  '/assets/dishes/california-roll.jpg',
+  '/assets/dishes/wagyu-a5-steak.jpg',
+  '/assets/dishes/combo-nuong-hoang-gia.jpg',
+  '/assets/dishes/bo-aukobe-steak.jpg',
+  '/assets/moments/moment-4.jpg',
+  '/assets/dishes/sun-ga-chien-mam.jpg',
+  '/assets/dishes/combo-xien-nuong.jpg',
+  '/assets/dishes/salad-ca-hoi.jpg',
+  '/assets/dishes/com-luon-nuong.jpg',
+  '/assets/dishes/dessert-thumb.png',
+  '/assets/dishes/cocktail-thumb.png',
+  '/assets/dishes/drink-sapporo-draft.jpg',
+  '/assets/dishes/drink-sake.jpg',
+  '/assets/dishes/sushi-bar-chefs.jpg',
+];
+
 export const MenuFlipbook: React.FC = () => {
   // Desktop spread index (0 => pages 1-2, 1 => pages 3-4, ...)
   const [spreadIndex, setSpreadIndex] = useState(0);
   // Mobile single-page index (0..23)
   const [mobilePageIndex, setMobilePageIndex] = useState(0);
 
-  // 3D flip animation state
-  const [desktopFlip, setDesktopFlip] = useState<'next' | 'prev' | null>(null);
-  const [mobileFlip, setMobileFlip] = useState<'next' | 'prev' | null>(null);
+  // 3D flip animation state (supports both adjacent flips and direct chapter jumps)
+  const [desktopFlip, setDesktopFlip] = useState<{
+    dir: 'next' | 'prev';
+    targetSpread: number;
+  } | null>(null);
+  const [mobileFlip, setMobileFlip] = useState<{
+    dir: 'next' | 'prev';
+    targetPage: number;
+  } | null>(null);
 
   // Lightbox zoom modal
   const [zoomPageIndex, setZoomPageIndex] = useState<number | null>(null);
   const [zoomedIn, setZoomedIn] = useState(false);
 
   const flipTimerRef = useRef<number | null>(null);
+  const railAnimRafRef = useRef<number>(0);
   const touchStartXRef = useRef<number | null>(null);
+  const chapterRailRef = useRef<HTMLDivElement | null>(null);
+  const chapterCardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [indicator, setIndicator] = useState<{ left: number; width: number; opacity: number }>({
+    left: 0,
+    width: 0,
+    opacity: 0,
+  });
 
-  // Clear timers on unmount
+  // Custom 60fps rAF horizontal glide (works smoothly even when Windows reduces native smooth-scroll)
+  const smoothScrollRailTo = useCallback((rawTargetLeft: number, durationMs = 460) => {
+    const rail = chapterRailRef.current;
+    if (!rail) return;
+    if (railAnimRafRef.current) {
+      window.cancelAnimationFrame(railAnimRafRef.current);
+      railAnimRafRef.current = 0;
+    }
+
+    const maxScroll = Math.max(0, rail.scrollWidth - rail.clientWidth);
+    const targetLeft = Math.min(maxScroll, Math.max(0, rawTargetLeft));
+    const startLeft = rail.scrollLeft;
+    const delta = targetLeft - startLeft;
+    if (Math.abs(delta) < 1) return;
+
+    const startTime = performance.now();
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / durationMs);
+      const ease = 1 - Math.pow(1 - t, 3);
+      rail.scrollLeft = startLeft + delta * ease;
+      if (t < 1) {
+        railAnimRafRef.current = window.requestAnimationFrame(step);
+      } else {
+        railAnimRafRef.current = 0;
+      }
+    };
+    railAnimRafRef.current = window.requestAnimationFrame(step);
+  }, []);
+
+  const scrollChapterRail = (dir: -1 | 1) => {
+    const rail = chapterRailRef.current;
+    if (!rail) return;
+    smoothScrollRailTo(rail.scrollLeft + dir * 380, 440);
+  };
+
+  // Auto-glide thumbnail rail so active page cards stay centered in view when flipping
+  const activeDisplaySpread = desktopFlip ? desktopFlip.targetSpread : spreadIndex;
+  const activeDisplayMobilePage = mobileFlip ? mobileFlip.targetPage : mobilePageIndex;
+
+  useEffect(() => {
+    const updateRailAndIndicator = () => {
+      const rail = chapterRailRef.current;
+      if (!rail) return;
+
+      const isDesktop = window.innerWidth >= 768;
+      if (isDesktop) {
+        const leftCard = chapterCardRefs.current[activeDisplaySpread * 2];
+        const rightCard =
+          chapterCardRefs.current[Math.min(TOTAL_PAGES - 1, activeDisplaySpread * 2 + 1)];
+        if (!leftCard) return;
+        const groupLeft = leftCard.offsetLeft;
+        const groupRight = (rightCard ?? leftCard).offsetLeft + (rightCard ?? leftCard).offsetWidth;
+        const groupCenter = (groupLeft + groupRight) / 2;
+
+        setIndicator({
+          left: groupLeft - 4,
+          width: groupRight - groupLeft + 8,
+          opacity: 1,
+        });
+        smoothScrollRailTo(groupCenter - rail.clientWidth / 2, 520);
+      } else {
+        const activeCard = chapterCardRefs.current[activeDisplayMobilePage];
+        if (!activeCard) return;
+        const cardCenter = activeCard.offsetLeft + activeCard.offsetWidth / 2;
+
+        setIndicator({
+          left: activeCard.offsetLeft - 3,
+          width: activeCard.offsetWidth + 6,
+          opacity: 1,
+        });
+        smoothScrollRailTo(cardCenter - rail.clientWidth / 2, 460);
+      }
+    };
+
+    updateRailAndIndicator();
+    window.addEventListener('resize', updateRailAndIndicator);
+    return () => window.removeEventListener('resize', updateRailAndIndicator);
+  }, [activeDisplaySpread, activeDisplayMobilePage, smoothScrollRailTo]);
+
+  // Clear timers & rAF on unmount
   useEffect(() => {
     return () => {
       if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
+      if (railAnimRafRef.current) window.cancelAnimationFrame(railAnimRafRef.current);
     };
   }, []);
 
@@ -47,41 +169,51 @@ export const MenuFlipbook: React.FC = () => {
     });
   }, [spreadIndex, mobilePageIndex]);
 
+  const triggerDesktopFlip = useCallback(
+    (targetSpread: number) => {
+      if (desktopFlip || targetSpread === spreadIndex) return;
+      const clamped = Math.max(0, Math.min(TOTAL_SPREADS - 1, targetSpread));
+      if (clamped === spreadIndex) return;
+      const dir: 'next' | 'prev' = clamped > spreadIndex ? 'next' : 'prev';
+      setDesktopFlip({ dir, targetSpread: clamped });
+      flipTimerRef.current = window.setTimeout(() => {
+        setSpreadIndex(clamped);
+        setDesktopFlip(null);
+      }, 590);
+    },
+    [desktopFlip, spreadIndex]
+  );
+
   const flipDesktopNext = useCallback(() => {
-    if (desktopFlip || spreadIndex >= TOTAL_SPREADS - 1) return;
-    setDesktopFlip('next');
-    flipTimerRef.current = window.setTimeout(() => {
-      setSpreadIndex((s) => Math.min(TOTAL_SPREADS - 1, s + 1));
-      setDesktopFlip(null);
-    }, 590);
-  }, [desktopFlip, spreadIndex]);
+    triggerDesktopFlip(spreadIndex + 1);
+  }, [triggerDesktopFlip, spreadIndex]);
 
   const flipDesktopPrev = useCallback(() => {
-    if (desktopFlip || spreadIndex <= 0) return;
-    setDesktopFlip('prev');
-    flipTimerRef.current = window.setTimeout(() => {
-      setSpreadIndex((s) => Math.max(0, s - 1));
-      setDesktopFlip(null);
-    }, 590);
-  }, [desktopFlip, spreadIndex]);
+    triggerDesktopFlip(spreadIndex - 1);
+  }, [triggerDesktopFlip, spreadIndex]);
+
+  const triggerMobileFlip = useCallback(
+    (targetPage: number) => {
+      if (mobileFlip || targetPage === mobilePageIndex) return;
+      const clamped = Math.max(0, Math.min(TOTAL_PAGES - 1, targetPage));
+      if (clamped === mobilePageIndex) return;
+      const dir: 'next' | 'prev' = clamped > mobilePageIndex ? 'next' : 'prev';
+      setMobileFlip({ dir, targetPage: clamped });
+      flipTimerRef.current = window.setTimeout(() => {
+        setMobilePageIndex(clamped);
+        setMobileFlip(null);
+      }, 400);
+    },
+    [mobileFlip, mobilePageIndex]
+  );
 
   const flipMobileNext = useCallback(() => {
-    if (mobileFlip || mobilePageIndex >= TOTAL_PAGES - 1) return;
-    setMobileFlip('next');
-    flipTimerRef.current = window.setTimeout(() => {
-      setMobilePageIndex((p) => Math.min(TOTAL_PAGES - 1, p + 1));
-      setMobileFlip(null);
-    }, 400);
-  }, [mobileFlip, mobilePageIndex]);
+    triggerMobileFlip(mobilePageIndex + 1);
+  }, [triggerMobileFlip, mobilePageIndex]);
 
   const flipMobilePrev = useCallback(() => {
-    if (mobileFlip || mobilePageIndex <= 0) return;
-    setMobileFlip('prev');
-    flipTimerRef.current = window.setTimeout(() => {
-      setMobilePageIndex((p) => Math.max(0, p - 1));
-      setMobileFlip(null);
-    }, 400);
-  }, [mobileFlip, mobilePageIndex]);
+    triggerMobileFlip(mobilePageIndex - 1);
+  }, [triggerMobileFlip, mobilePageIndex]);
 
   // Keyboard navigation
   useEffect(() => {
@@ -113,35 +245,124 @@ export const MenuFlipbook: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [zoomPageIndex, flipDesktopNext, flipDesktopPrev, flipMobileNext, flipMobilePrev]);
 
-  // Desktop pages for current, next, and previous spreads
+  // Desktop pages for current and flip target spreads
   const leftIdx = spreadIndex * 2;
   const rightIdx = Math.min(TOTAL_PAGES - 1, leftIdx + 1);
-  const nextLeftIdx = Math.min(TOTAL_PAGES - 1, leftIdx + 2);
-  const nextRightIdx = Math.min(TOTAL_PAGES - 1, leftIdx + 3);
-  const prevLeftIdx = Math.max(0, leftIdx - 2);
-  const prevRightIdx = Math.max(0, leftIdx - 1);
+  const targetLeftIdx = desktopFlip ? desktopFlip.targetSpread * 2 : leftIdx;
+  const targetRightIdx = desktopFlip
+    ? Math.min(TOTAL_PAGES - 1, desktopFlip.targetSpread * 2 + 1)
+    : rightIdx;
+
+  // Highlight indices in carousel (update immediately when flip starts)
+  const activeLeftIdx = activeDisplaySpread * 2;
+  const activeRightIdx = Math.min(TOTAL_PAGES - 1, activeLeftIdx + 1);
 
   // Underlying static pages during a 3D flip
-  const baseLeftIdx = desktopFlip === 'prev' ? prevLeftIdx : leftIdx;
-  const baseRightIdx = desktopFlip === 'next' ? nextRightIdx : rightIdx;
+  const baseLeftIdx = desktopFlip?.dir === 'prev' ? targetLeftIdx : leftIdx;
+  const baseRightIdx = desktopFlip?.dir === 'next' ? targetRightIdx : rightIdx;
 
   // Mobile underlying page during flip
-  const mobileBaseIdx =
-    mobileFlip === 'next'
-      ? Math.min(TOTAL_PAGES - 1, mobilePageIndex + 1)
-      : mobileFlip === 'prev'
-        ? Math.max(0, mobilePageIndex - 1)
-        : mobilePageIndex;
+  const mobileBaseIdx = mobileFlip ? mobileFlip.targetPage : mobilePageIndex;
 
   const jumpToPage = (pageIdx: number) => {
-    if (desktopFlip || mobileFlip) return;
-    setSpreadIndex(Math.floor(pageIdx / 2));
-    setMobilePageIndex(pageIdx);
+    if (window.innerWidth >= 768) {
+      triggerDesktopFlip(Math.floor(pageIdx / 2));
+      setMobilePageIndex(pageIdx);
+    } else {
+      triggerMobileFlip(pageIdx);
+      setSpreadIndex(Math.floor(pageIdx / 2));
+    }
   };
 
   return (
     <section className="relative bg-[#0C0806] border-b border-[#D49B27]/20 py-7 sm:py-10 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
+        {/* Visual Category Thumbnail Carousel — placed right at top above heading */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => scrollChapterRail(-1)}
+            aria-label="Cuộn sang trái"
+            className="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 z-10 w-9 h-9 rounded-full bg-[#1C120D]/95 hover:bg-[#B91C1C] border border-[#D49B27]/55 text-[#F7D774] hover:text-white items-center justify-center shadow-xl shadow-black/70 transition-colors cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <div
+            ref={chapterRailRef}
+            className="relative flex items-stretch gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar py-2 px-1 sm:px-6"
+          >
+            {/* Smoothly Gliding Active Highlight Frame */}
+            <div
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(${indicator.left}px, 0, 0)`,
+                width: `${indicator.width}px`,
+                opacity: indicator.opacity,
+                transition:
+                  'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), width 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease',
+              }}
+              className="pointer-events-none absolute top-1 bottom-1 left-0 z-0 rounded-2xl bg-[#2A0E0C]/90 border-2 border-[#D93829] shadow-[0_0_24px_rgba(217,56,41,0.38)] will-change-transform"
+            />
+
+            {ORIGINAL_MENU_PAGES.map((page, idx) => {
+              const isActiveDesktop = idx === activeLeftIdx || idx === activeRightIdx;
+              const isActiveMobile = idx === activeDisplayMobilePage;
+              const [numPart, rawTitle] = page.label.split(' · ');
+              const cleanTitle = (rawTitle ?? page.label).split(' (')[0];
+              const thumbSrc = CHAPTER_THUMBS[idx] ?? page.src;
+
+              return (
+                <button
+                  key={page.src}
+                  ref={(el) => {
+                    chapterCardRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  onClick={() => jumpToPage(idx)}
+                  className={`group relative z-10 shrink-0 w-[104px] sm:w-[132px] rounded-xl p-2 flex flex-col items-center gap-2 border transition-colors duration-300 cursor-pointer text-center ${
+                    isActiveDesktop
+                      ? 'md:bg-transparent md:border-transparent'
+                      : 'md:bg-[#150E0B] md:border-[#D49B27]/20 md:hover:border-[#F7D774]/55'
+                  } ${
+                    isActiveMobile
+                      ? 'max-md:bg-transparent max-md:border-transparent'
+                      : 'max-md:bg-[#150E0B] max-md:border-[#D49B27]/20'
+                  }`}
+                >
+                  <div className="relative w-full aspect-square rounded-lg overflow-hidden bg-[#0A0605]">
+                    <img
+                      src={thumbSrc}
+                      alt={cleanTitle}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute top-1 left-1 px-1.5 py-0.5 text-[9px] font-mono font-bold bg-black/75 text-[#F7D774] rounded">
+                      {numPart}
+                    </span>
+                  </div>
+                  <span
+                    className={`text-[11px] sm:text-xs font-medium leading-tight line-clamp-2 ${
+                      isActiveDesktop ? 'md:text-[#FDE68A]' : 'md:text-[#E2D8C9] md:group-hover:text-white'
+                    } ${isActiveMobile ? 'max-md:text-[#FDE68A]' : 'max-md:text-[#E2D8C9]'}`}
+                  >
+                    {cleanTitle}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollChapterRail(1)}
+            aria-label="Cuộn sang phải"
+            className="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 z-10 w-9 h-9 rounded-full bg-[#1C120D]/95 hover:bg-[#B91C1C] border border-[#D49B27]/55 text-[#F7D774] hover:text-white items-center justify-center shadow-xl shadow-black/70 transition-colors cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+
         {/* Top Bar matching reference layout */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1">
@@ -317,7 +538,7 @@ export const MenuFlipbook: React.FC = () => {
               <div className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-black/80 z-20" />
 
               {/* 3D Animated Flipping Sheet — NEXT (Right -> Left) */}
-              {desktopFlip === 'next' && (
+              {desktopFlip?.dir === 'next' && (
                 <div className="flipbook-sheet animate-flip-next pointer-events-none absolute top-0 bottom-0 left-1/2 w-1/2 z-30">
                   {/* Front face: current right page */}
                   <div className="flipbook-face absolute inset-0 bg-[#120C09] overflow-hidden rounded-r-md border border-l-0 border-[#D49B27]/35 shadow-2xl">
@@ -328,10 +549,10 @@ export const MenuFlipbook: React.FC = () => {
                     />
                     <div className="absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-black/65 to-transparent" />
                   </div>
-                  {/* Back face: next left page */}
+                  {/* Back face: target left page */}
                   <div className="flipbook-face-back absolute inset-0 bg-[#120C09] overflow-hidden rounded-l-md border border-r-0 border-[#D49B27]/35 shadow-2xl">
                     <img
-                      src={ORIGINAL_MENU_PAGES[nextLeftIdx].src}
+                      src={ORIGINAL_MENU_PAGES[targetLeftIdx].src}
                       alt=""
                       className="w-full h-full object-cover"
                     />
@@ -341,7 +562,7 @@ export const MenuFlipbook: React.FC = () => {
               )}
 
               {/* 3D Animated Flipping Sheet — PREV (Left -> Right) */}
-              {desktopFlip === 'prev' && (
+              {desktopFlip?.dir === 'prev' && (
                 <div className="flipbook-sheet animate-flip-prev pointer-events-none absolute top-0 bottom-0 left-0 w-1/2 z-30">
                   {/* Front face: current left page */}
                   <div className="flipbook-face absolute inset-0 bg-[#120C09] overflow-hidden rounded-l-md border border-r-0 border-[#D49B27]/35 shadow-2xl">
@@ -352,10 +573,10 @@ export const MenuFlipbook: React.FC = () => {
                     />
                     <div className="absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-black/65 to-transparent" />
                   </div>
-                  {/* Back face: previous right page */}
+                  {/* Back face: target right page */}
                   <div className="flipbook-face-back absolute inset-0 bg-[#120C09] overflow-hidden rounded-r-md border border-l-0 border-[#D49B27]/35 shadow-2xl">
                     <img
-                      src={ORIGINAL_MENU_PAGES[prevRightIdx].src}
+                      src={ORIGINAL_MENU_PAGES[targetRightIdx].src}
                       alt=""
                       className="w-full h-full object-cover"
                     />
@@ -396,7 +617,7 @@ export const MenuFlipbook: React.FC = () => {
               {mobileFlip && (
                 <div
                   className={`pointer-events-none absolute inset-0 bg-[#120C09] shadow-2xl ${
-                    mobileFlip === 'next' ? 'animate-flip-mobile-next' : 'animate-flip-mobile-prev'
+                    mobileFlip.dir === 'next' ? 'animate-flip-mobile-next' : 'animate-flip-mobile-prev'
                   }`}
                 >
                   <img
@@ -425,32 +646,6 @@ export const MenuFlipbook: React.FC = () => {
               {ORIGINAL_MENU_PAGES[mobilePageIndex].label} &bull; Vuốt ngang hoặc chạm mép trang để lật
             </p>
           </div>
-        </div>
-
-        {/* Quick Chapter Jump Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-          {ORIGINAL_MENU_PAGES.map((page, idx) => {
-            const isActiveDesktop = idx === leftIdx || idx === rightIdx;
-            const isActiveMobile = idx === mobilePageIndex;
-            return (
-              <button
-                key={page.src}
-                type="button"
-                onClick={() => jumpToPage(idx)}
-                className={`shrink-0 px-2.5 py-1 text-[11px] rounded border transition-colors cursor-pointer whitespace-nowrap ${
-                  isActiveDesktop
-                    ? 'md:bg-[#B91C1C] md:border-[#F7D774]/70 md:text-white md:font-semibold'
-                    : 'md:bg-[#140D0A] md:border-white/10 md:text-[#B8AA99] md:hover:text-white'
-                } ${
-                  isActiveMobile
-                    ? 'max-md:bg-[#B91C1C] max-md:border-[#F7D774]/70 max-md:text-white max-md:font-semibold'
-                    : 'max-md:bg-[#140D0A] max-md:border-white/10 max-md:text-[#B8AA99]'
-                }`}
-              >
-                {page.label.split(' (')[0]}
-              </button>
-            );
-          })}
         </div>
       </div>
 

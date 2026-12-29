@@ -13,7 +13,6 @@ import {
   type MenuCategory,
 } from '../data/menuData';
 import { SeigaihaCornerWaves } from './FanpageMotifs';
-import { MenuFlipbook } from './MenuFlipbook';
 
 interface MenuPageProps {
   menuItems?: MenuItem[];
@@ -67,16 +66,13 @@ export const MenuPage: React.FC<MenuPageProps> = ({
         <SeigaihaCornerWaves className="w-64 h-40 absolute right-0 bottom-0 opacity-45" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="font-display text-xl sm:text-4xl text-[#FFFFFF] leading-tight flex flex-wrap items-baseline gap-1.5 sm:gap-2">
-            <span>Thực Đơn</span>
+            <span>Đặt Món</span>
             <span className="font-script text-gold-foil text-2xl sm:text-5xl font-bold">
               JAPA
             </span>
           </h1>
         </div>
       </section>
-
-      {/* Interactive 3D Flipbook — Original 24-Page Menu Book */}
-      <MenuFlipbook />
 
       {/* Sticky Category Tabs & Filters */}
       <div className="sticky top-[62px] z-30 bg-[#0A0605]/98 backdrop-blur-md border-b border-[#D49B27]/20">

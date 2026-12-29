@@ -41,7 +41,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const navLinks: { id: PageRoute; label: string; jp: string }[] = [
     { id: 'home', label: 'Trang Chủ', jp: 'ホーム' },
-    { id: 'menu', label: 'Thực Đơn & Đặt Món', jp: 'お品書き' },
+    { id: 'menu', label: 'Thực Đơn', jp: 'お品書き' },
+    { id: 'order', label: 'Đặt Món', jp: 'ご注文' },
     { id: 'about', label: 'Giới Thiệu', jp: '物語' },
   ];
 

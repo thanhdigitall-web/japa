@@ -69,6 +69,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               {[
                 { id: 'home' as PageRoute, label: 'Trang Chủ' },
                 { id: 'menu' as PageRoute, label: 'Thực Đơn' },
+                { id: 'order' as PageRoute, label: 'Đặt Món' },
                 { id: 'about' as PageRoute, label: 'Giới Thiệu' },
                 { id: 'orders' as PageRoute, label: 'Đơn Hàng' },
               ].map((item) => (
@@ -188,7 +189,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <ul className="grid grid-cols-2 sm:block gap-y-2 gap-x-4 sm:space-y-2.5 text-[13px] sm:text-sm">
               {[
                 { id: 'home' as PageRoute, label: 'Trang Chủ' },
-                { id: 'menu' as PageRoute, label: 'Thực Đơn & Đặt Món' },
+                { id: 'menu' as PageRoute, label: 'Quyển Thực Đơn' },
+                { id: 'order' as PageRoute, label: 'Đặt Món Trực Tuyến' },
                 { id: 'about' as PageRoute, label: 'Giới Thiệu JAPA' },
                 { id: 'orders' as PageRoute, label: 'Tra Cứu Đơn Hàng' },
               ].map((item) => (
