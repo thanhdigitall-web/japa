@@ -24,7 +24,7 @@ const CHAPTER_THUMBS: string[] = [
   '/assets/dishes/sun-ga-chien-mam.jpg',
   '/assets/dishes/combo-xien-nuong.jpg',
   '/assets/dishes/salad-ca-hoi.jpg',
-  '/assets/dishes/com-luon-nuong.jpg',
+  '/assets/dishes/noodles-rice-thumb.png',
   '/assets/dishes/dessert-thumb.png',
   '/assets/dishes/cocktail-thumb.png',
   '/assets/dishes/drink-sapporo-draft.jpg',
@@ -342,7 +342,7 @@ export const MenuFlipbook: React.FC = () => {
                     </span>
                   </div>
                   <span
-                    className={`text-[11px] sm:text-xs font-medium leading-tight line-clamp-2 ${
+                    className={`text-[11px] leading-snug sm:text-xs sm:leading-tight font-medium line-clamp-2 ${
                       isActiveDesktop ? 'md:text-[#FDE68A]' : 'md:text-[#E2D8C9] md:group-hover:text-white'
                     } ${isActiveMobile ? 'max-md:text-[#FDE68A]' : 'max-md:text-[#E2D8C9]'}`}
                   >
@@ -364,12 +364,12 @@ export const MenuFlipbook: React.FC = () => {
         </div>
 
         {/* Top Bar matching reference layout */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="font-display text-xl sm:text-3xl text-[#FFFFFF] font-semibold tracking-wide">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 md:gap-4">
+          <div className="hidden md:block space-y-1">
+            <h2 className="font-display text-lg sm:text-3xl text-[#FFFFFF] font-semibold tracking-wide leading-snug sm:leading-normal">
               Quyển menu ảnh gốc ({TOTAL_PAGES} trang)
             </h2>
-            <p className="text-xs sm:text-sm text-[#B8AA99]">
+            <p className="text-[12px] leading-relaxed sm:text-sm sm:leading-normal text-[#B8AA99]">
               Nhấn vào mép trang hoặc nút điều hướng để lật xem từng trang như menu thật.
             </p>
           </div>
@@ -414,28 +414,28 @@ export const MenuFlipbook: React.FC = () => {
           </div>
 
           {/* Mobile Controls */}
-          <div className="flex md:hidden items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
+          <div className="flex md:hidden items-center justify-between gap-1.5">
+            <div className="flex items-center gap-1 min-w-0">
               <button
                 type="button"
                 onClick={flipMobilePrev}
                 disabled={mobilePageIndex <= 0 || Boolean(mobileFlip)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium bg-[#140D0A] border border-white/15 text-[#E2D8C9] disabled:opacity-40 cursor-pointer rounded"
+                className="inline-flex items-center gap-0.5 px-2 py-1.5 text-[11px] leading-none font-medium whitespace-nowrap shrink-0 bg-[#140D0A] border border-white/15 text-[#E2D8C9] disabled:opacity-40 cursor-pointer rounded"
               >
-                <ChevronLeft className="w-3.5 h-3.5" />
+                <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
                 <span>Trước</span>
               </button>
-              <span className="px-2 text-[11px] font-medium text-[#E2D8C9] tabular-nums">
+              <span className="px-1.5 text-[11px] leading-none font-medium whitespace-nowrap shrink-0 text-[#E2D8C9] tabular-nums">
                 {mobilePageIndex + 1} / {TOTAL_PAGES}
               </span>
               <button
                 type="button"
                 onClick={flipMobileNext}
                 disabled={mobilePageIndex >= TOTAL_PAGES - 1 || Boolean(mobileFlip)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium bg-[#140D0A] border border-white/15 text-[#E2D8C9] disabled:opacity-40 cursor-pointer rounded"
+                className="inline-flex items-center gap-0.5 px-2 py-1.5 text-[11px] leading-none font-medium whitespace-nowrap shrink-0 bg-[#140D0A] border border-white/15 text-[#E2D8C9] disabled:opacity-40 cursor-pointer rounded"
               >
                 <span>Sau</span>
-                <ChevronRight className="w-3.5 h-3.5" />
+                <ChevronRight className="w-3.5 h-3.5 shrink-0" />
               </button>
             </div>
 
@@ -445,9 +445,9 @@ export const MenuFlipbook: React.FC = () => {
                 setZoomPageIndex(mobilePageIndex);
                 setZoomedIn(false);
               }}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold bg-[#E0BA6F] text-[#140D0A] cursor-pointer rounded"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] leading-none font-semibold whitespace-nowrap shrink-0 bg-[#E0BA6F] text-[#140D0A] cursor-pointer rounded"
             >
-              <Maximize2 className="w-3 h-3" />
+              <Maximize2 className="w-3 h-3 shrink-0" />
               <span>Phóng to</span>
             </button>
           </div>
@@ -643,7 +643,7 @@ export const MenuFlipbook: React.FC = () => {
               />
             </div>
             <p className="text-center text-[11px] text-[#9C8F7E] mt-2">
-              {ORIGINAL_MENU_PAGES[mobilePageIndex].label} &bull; Vuốt ngang hoặc chạm mép trang để lật
+              {ORIGINAL_MENU_PAGES[mobilePageIndex].label}
             </p>
           </div>
         </div>

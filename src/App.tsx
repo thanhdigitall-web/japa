@@ -291,6 +291,11 @@ export function App() {
     setAppliedPromo('');
   };
 
+  const handleConfirmReservation = (res: ReservationRecord) => {
+    setReservations((prev) => [res, ...prev]);
+    showToast(`Đã xác nhận đặt bàn #${res.id} lúc ${res.time} ngày ${res.date}`);
+  };
+
   const handleAdvanceOrderStatus = async (orderId: string) => {
     try {
       const updated = await advanceOrderStatusApi(orderId);
@@ -362,6 +367,7 @@ export function App() {
             onNavigate={navigateTo}
             onSelectDish={setActiveDish}
             onQuickAdd={handleQuickAdd}
+            onConfirmReservation={handleConfirmReservation}
           />
         )}
         {currentPage === 'menu' && <MenuBookPage onNavigate={navigateTo} />}

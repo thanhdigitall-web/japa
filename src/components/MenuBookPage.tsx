@@ -30,7 +30,7 @@ export const MenuBookPage: React.FC<MenuBookPageProps> = ({ onNavigate }) => {
           <button
             type="button"
             onClick={goOrder}
-            className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 bg-[#B91C1C] hover:bg-[#991B1B] text-[#FFFFFF] text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+            className="hidden md:inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 bg-[#B91C1C] hover:bg-[#991B1B] text-[#FFFFFF] text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer shrink-0 whitespace-nowrap"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             <span>Đặt Món Ngay</span>
@@ -43,18 +43,18 @@ export const MenuBookPage: React.FC<MenuBookPageProps> = ({ onNavigate }) => {
       <MenuFlipbook />
 
       {/* Bottom CTA to Online Ordering Page */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 text-center space-y-3">
-        <p className="text-xs sm:text-sm text-[#B8AA99]">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 text-center space-y-3">
+        <p className="text-[12px] leading-relaxed text-balance sm:text-sm sm:leading-normal text-[#B8AA99]">
           Đã chọn được món yêu thích từ quyển thực đơn gốc?
         </p>
         <button
           type="button"
           onClick={goOrder}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-[#B91C1C] hover:bg-[#991B1B] text-[#FFFFFF] text-xs font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-[#B91C1C] hover:bg-[#991B1B] text-[#FFFFFF] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.08em] sm:tracking-[0.16em] whitespace-nowrap transition-colors cursor-pointer"
         >
-          <ShoppingBag className="w-4 h-4" />
+          <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
           <span>Chuyển Sang Trang Đặt Món</span>
-          <ArrowRight className="w-4 h-4" />
+          <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
         </button>
       </div>
     </div>

@@ -10,7 +10,7 @@ import {
   Check,
   Sparkles,
 } from 'lucide-react';
-import type { MenuItem, PageRoute } from '../types';
+import type { MenuItem, PageRoute, ReservationRecord } from '../types';
 import { MENU_ITEMS, PROMO_CODES, formatVND } from '../data/menuData';
 import {
   createReviewApi,
@@ -22,6 +22,7 @@ import {
   GoldKnotDivider,
   SeigaihaCornerWaves,
 } from './FanpageMotifs';
+import { HomeReservationSection } from './HomeReservationSection';
 
 interface HomePageProps {
   menuItems?: MenuItem[];
@@ -29,6 +30,7 @@ interface HomePageProps {
   onNavigate: (page: PageRoute) => void;
   onSelectDish: (dish: MenuItem) => void;
   onQuickAdd: (dish: MenuItem) => void;
+  onConfirmReservation?: (reservation: ReservationRecord) => void;
 }
 
 const ScrollRevealUp: React.FC<{
@@ -88,6 +90,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onNavigate,
   onSelectDish,
   onQuickAdd,
+  onConfirmReservation,
 }) => {
   const activePromos = Object.values(promoMap);
   const [copiedPromoCode, setCopiedPromoCode] = useState<string | null>(null);
@@ -2048,6 +2051,11 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* ====================================================================
+          7. TABLE RESERVATION SECTION (LIVE MONGODB + ADMIN SYNC)
+         ==================================================================== */}
+      <HomeReservationSection onConfirmReservation={onConfirmReservation} />
     </div>
   );
 };
