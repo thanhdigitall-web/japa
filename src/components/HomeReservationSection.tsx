@@ -147,7 +147,7 @@ export const HomeReservationSection: React.FC<HomeReservationSectionProps> = ({
     setErrorMsg('');
     setSubmitting(true);
 
-    // Pre-copy draft synchronously & open tab inside user gesture so popup/clipboard aren't blocked
+    // 1. Copy booking summary synchronously while tab still has focus
     const draftSummary = [
       `[JAPA ĐÀ NẴNG] Đặt bàn`,
       `- Khách hàng: ${customerName.trim()} (${phone.trim()})`,
@@ -156,7 +156,9 @@ export const HomeReservationSection: React.FC<HomeReservationSectionProps> = ({
       ...(specialRequest.trim() ? [`- Ghi chú: ${specialRequest.trim()}`] : []),
     ].join('\n');
     copyTextToClipboard(draftSummary);
-    const zaloWin = window.open('about:blank', '_blank');
+
+    // 2. Open Zalo immediately inside the synchronous user gesture so browser never blocks the redirect/app launch
+    window.open(JAPA_INFO.zaloUrl, '_blank', 'noopener,noreferrer');
 
     try {
       const created = await createReservationApi({
@@ -173,18 +175,8 @@ export const HomeReservationSection: React.FC<HomeReservationSectionProps> = ({
       });
       setConfirmed(created);
       onConfirmReservation?.(created);
-
-      // Update clipboard with exact #RES-xxxx code and redirect opened tab to Zalo
-      copyZaloMessage(created);
-      if (zaloWin && !zaloWin.closed) {
-        zaloWin.location.href = JAPA_INFO.zaloUrl;
-      } else {
-        window.open(JAPA_INFO.zaloUrl, '_blank', 'noopener,noreferrer');
-      }
+      setZaloCopied(true);
     } catch (err) {
-      if (zaloWin && !zaloWin.closed) {
-        zaloWin.close();
-      }
       setErrorMsg(
         err instanceof Error
           ? err.message
