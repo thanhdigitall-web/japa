@@ -3,8 +3,6 @@ import {
   ArrowRight,
   Star,
   Plus,
-  Send,
-  CheckCircle2,
   Tag,
   Copy,
   Check,
@@ -13,7 +11,6 @@ import {
 import type { MenuItem, PageRoute, ReservationRecord } from '../types';
 import { MENU_ITEMS, PROMO_CODES, formatVND } from '../data/menuData';
 import {
-  createReviewApi,
   fetchReviewsApi,
   type GuestReview,
   type PromoItem,
@@ -176,16 +173,6 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   // Guest Reviews state (real data from MongoDB)
   const [reviews, setReviews] = useState<GuestReview[]>([]);
-  const [avgRating, setAvgRating] = useState<number>(0);
-  const [reviewName, setReviewName] = useState('');
-  const [reviewRating, setReviewRating] = useState(5);
-  const [reviewHoverRating, setReviewHoverRating] = useState(0);
-  const [reviewVisitType, setReviewVisitType] = useState('Dùng bữa tại 187 Đường 30/4');
-  const [reviewComment, setReviewComment] = useState('');
-  const [reviewSubmitting, setReviewSubmitting] = useState(false);
-  const [reviewFeedback, setReviewFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(
-    null
-  );
 
   useEffect(() => {
     let active = true;
@@ -193,7 +180,6 @@ export const HomePage: React.FC<HomePageProps> = ({
       .then((res) => {
         if (active) {
           setReviews(res.reviews);
-          setAvgRating(res.averageRating);
         }
       })
       .catch(() => {
@@ -203,42 +189,6 @@ export const HomePage: React.FC<HomePageProps> = ({
       active = false;
     };
   }, []);
-
-  const handleSubmitReview = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!reviewName.trim() || !reviewComment.trim() || reviewSubmitting) return;
-    setReviewSubmitting(true);
-    setReviewFeedback(null);
-    try {
-      const created = await createReviewApi({
-        customerName: reviewName.trim(),
-        rating: reviewRating,
-        visitType: reviewVisitType,
-        comment: reviewComment.trim(),
-      });
-      setReviews((prev) => {
-        const next = [created, ...prev];
-        const nextAvg =
-          Math.round((next.reduce((sum, r) => sum + r.rating, 0) / next.length) * 10) / 10;
-        setAvgRating(nextAvg);
-        return next;
-      });
-      setReviewName('');
-      setReviewComment('');
-      setReviewRating(5);
-      setReviewFeedback({
-        type: 'ok',
-        text: 'Cảm ơn quý khách đã gửi đánh giá cho JAPA Restaurant!',
-      });
-    } catch (err) {
-      setReviewFeedback({
-        type: 'err',
-        text: err instanceof Error ? err.message : 'Không thể gửi đánh giá lúc này. Vui lòng thử lại.',
-      });
-    } finally {
-      setReviewSubmitting(false);
-    }
-  };
 
   useEffect(() => {
     let rafId = 0;
@@ -1874,150 +1824,51 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* ====================================================================
-          6. GUEST REVIEWS & FEEDBACK MAILBOX (DYNAMIC MONGODB)
+          6. GUEST REVIEWS (DYNAMIC MONGODB)
          ==================================================================== */}
-      <section className="py-20 bg-japa-wood border-t border-[#D49B27]/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="text-center space-y-2">
-            <p className="font-display text-[11px] sm:text-lg text-[#FDE68A] tracking-[0.12em] sm:tracking-widest uppercase">
-              {reviews.length > 0
-                ? `Đánh Giá ${avgRating.toFixed(1)} ★ Từ ${reviews.length} Thực Khách`
-                : 'Hộp Thư Góp Ý & Đánh Giá Thực Khách'}
-            </p>
-            <h2 className="font-script text-gold-foil text-[clamp(1.25rem,5.8vw,1.8rem)] sm:text-6xl font-bold">
-              Cảm Nhận Thực Khách
-            </h2>
-            <GoldKnotDivider className="pt-1" />
-          </div>
+      {reviews.length > 0 && (
+        <section className="py-20 bg-japa-wood border-t border-[#D49B27]/20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            <div className="text-center space-y-2">
+              <h2 className="font-script text-gold-foil text-[clamp(1.25rem,5.8vw,1.8rem)] sm:text-6xl font-bold">
+                Cảm Nhận Thực Khách
+              </h2>
+              <GoldKnotDivider className="pt-1" />
+            </div>
 
-          <div
-            className={
-              reviews.length > 0
-                ? 'grid grid-cols-1 lg:grid-cols-12 gap-8 items-start'
-                : 'max-w-xl mx-auto'
-            }
-          >
-            {/* Review Submission Mailbox Form */}
-            <form
-              onSubmit={handleSubmitReview}
-              className={`${
-                reviews.length > 0 ? 'lg:col-span-5 ' : ''
-              }bg-[#0F0907] border border-[#D49B27]/30 p-5 sm:p-7 space-y-4`}
-            >
-              <div className="space-y-1 border-b border-white/10 pb-3.5">
-                <p className="font-jp text-[11px] text-[#D49B27] tracking-[0.2em]">お客様の声</p>
-                <h3 className="font-display text-xl sm:text-2xl text-[#FFFFFF]">Gửi Cảm Nhận Của Bạn</h3>
-                <p className="text-xs text-[#9C8F7E]">
-                  Mỗi đánh giá chân thật giúp JAPA phục vụ quý khách ngày một tốt hơn.
-                </p>
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {reviews.slice(0, 3).map((review, idx) => {
+                const lower = review.comment.toLowerCase();
+                const fallbackPhotos = [
+                  '/assets/reviews/review-3.jpg',
+                  '/assets/reviews/review-2.jpg',
+                  '/assets/reviews/review-1.jpg',
+                ];
+                const photoSrc = lower.includes('happy birthday') || lower.includes('sinh nhật')
+                  ? '/assets/reviews/review-3.jpg'
+                  : lower.includes('salad')
+                    ? '/assets/reviews/review-2.jpg'
+                    : lower.includes('japa bowl') || lower.includes('sò đỏ') || lower.includes('lòng đào')
+                      ? '/assets/reviews/review-1.jpg'
+                      : fallbackPhotos[idx % fallbackPhotos.length];
 
-              {/* Interactive Star Rating */}
-              <div className="space-y-1.5">
-                <label className="text-xs text-[#C7BEB0]">Mức độ hài lòng</label>
-                <div className="flex items-center gap-1 sm:gap-1.5">
-                  {[1, 2, 3, 4, 5].map((star) => {
-                    const active = star <= (reviewHoverRating || reviewRating);
-                    return (
-                      <button
-                        type="button"
-                        key={star}
-                        onMouseEnter={() => setReviewHoverRating(star)}
-                        onMouseLeave={() => setReviewHoverRating(0)}
-                        onClick={() => setReviewRating(star)}
-                        className="p-0.5 sm:p-1 cursor-pointer transition-transform hover:scale-110"
-                        aria-label={`Đánh giá ${star} sao`}
-                      >
-                        <Star
-                          className={`w-5 h-5 sm:w-6 sm:h-6 ${
-                            active ? 'text-[#F7D774] fill-current' : 'text-[#4A4038]'
-                          }`}
-                        />
-                      </button>
-                    );
-                  })}
-                  <span className="ml-1.5 sm:ml-2 text-xs text-[#FDE68A] font-medium whitespace-nowrap">
-                    {reviewRating}/5 sao
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs text-[#C7BEB0]">Tên của bạn *</label>
-                  <input
-                    type="text"
-                    required
-                    value={reviewName}
-                    onChange={(e) => setReviewName(e.target.value)}
-                    placeholder="Nhập tên của bạn..."
-                    className="w-full bg-[#0A0605] border border-white/15 focus:border-[#F7D774] px-3 py-2 text-xs text-white focus:outline-none"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs text-[#C7BEB0]">Trải nghiệm</label>
-                  <select
-                    value={reviewVisitType}
-                    onChange={(e) => setReviewVisitType(e.target.value)}
-                    className="w-full bg-[#0A0605] border border-white/15 focus:border-[#F7D774] px-3 py-2 text-xs text-white focus:outline-none"
+                return (
+                  <article
+                    key={review.id}
+                    className="group bg-[#0F0907] border border-[#D49B27]/25 hover:border-[#F7D774]/55 overflow-hidden flex flex-col justify-between transition-colors duration-300 shadow-xl shadow-black/40"
                   >
-                    <option>Dùng bữa tại 187 Đường 30/4</option>
-                    <option>Đặt giao hàng trực tuyến</option>
-                    <option>Tiệc nhóm / Gia đình</option>
-                    <option>Tự đến lấy tại quán</option>
-                  </select>
-                </div>
-              </div>
+                    <div>
+                      <div className="relative aspect-[16/10] overflow-hidden bg-[#0A0605]">
+                        <img
+                          src={photoSrc}
+                          alt={`Trải nghiệm của ${review.customerName} tại JAPA`}
+                          loading="lazy"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0F0907]/85 via-transparent to-transparent" />
+                      </div>
 
-              <div className="space-y-1">
-                <label className="text-xs text-[#C7BEB0]">Chia sẻ cảm nhận *</label>
-                <textarea
-                  rows={4}
-                  required
-                  minLength={5}
-                  maxLength={600}
-                  value={reviewComment}
-                  onChange={(e) => setReviewComment(e.target.value)}
-                  placeholder="Món ăn, hương vị, không gian hoặc dịch vụ tại JAPA..."
-                  className="w-full bg-[#0A0605] border border-white/15 focus:border-[#F7D774] px-3 py-2.5 text-xs text-white focus:outline-none resize-none"
-                />
-              </div>
-
-              {reviewFeedback && (
-                <div
-                  className={`p-3 text-xs border flex items-center gap-2 ${
-                    reviewFeedback.type === 'ok'
-                      ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
-                      : 'bg-red-950/50 border-red-500/40 text-red-200'
-                  }`}
-                >
-                  {reviewFeedback.type === 'ok' && (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  )}
-                  <span>{reviewFeedback.text}</span>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={reviewSubmitting}
-                className="w-full py-3 bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-60 text-white text-xs font-semibold uppercase tracking-[0.18em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span>{reviewSubmitting ? 'Đang gửi...' : 'Gửi Đánh Giá'}</span>
-              </button>
-            </form>
-
-            {/* Right: Real Reviews List (only shown when reviews exist) */}
-            {reviews.length > 0 && (
-              <div className="lg:col-span-7">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {reviews.map((review) => (
-                    <div
-                      key={review.id}
-                      className="p-6 bg-[#0F0907] border border-[#D49B27]/25 flex flex-col justify-between gap-5"
-                    >
-                      <div className="space-y-3">
+                      <div className="p-5 sm:p-6 space-y-3">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex gap-1 text-[#F7D774]">
                             {Array.from({ length: 5 }).map((_, i) => (
@@ -2037,20 +1888,21 @@ export const HomePage: React.FC<HomePageProps> = ({
                           “{review.comment}”
                         </p>
                       </div>
-                      <div className="pt-3.5 border-t border-[#D49B27]/15">
-                        <p className="font-display text-lg text-[#FDE68A] font-semibold">
-                          {review.customerName}
-                        </p>
-                        <p className="text-xs text-[#9C8F7E]">{review.visitType}</p>
-                      </div>
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
+
+                    <div className="mx-5 sm:mx-6 py-3.5 border-t border-[#D49B27]/15">
+                      <p className="font-display text-lg text-[#FDE68A] font-semibold">
+                        {review.customerName}
+                      </p>
+                      <p className="text-xs text-[#9C8F7E]">{review.visitType}</p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ====================================================================
           7. TABLE RESERVATION SECTION (LIVE MONGODB + ADMIN SYNC)

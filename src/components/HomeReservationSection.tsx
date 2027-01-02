@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, AlertCircle, ChevronRight } from 'lucide-react';
+import { CheckCircle2, AlertCircle, ChevronRight, Copy, Check, ExternalLink } from 'lucide-react';
 import type { ReservationRecord } from '../types';
 import { JAPA_INFO } from '../data/menuData';
 import {
@@ -67,6 +67,7 @@ export const HomeReservationSection: React.FC<HomeReservationSectionProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [confirmed, setConfirmed] = useState<ReservationRecord | null>(null);
+  const [zaloCopied, setZaloCopied] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -91,11 +92,71 @@ export const HomeReservationSection: React.FC<HomeReservationSectionProps> = ({
     };
   }, [date]);
 
+  const buildZaloMessage = (res: ReservationRecord) => {
+    const lines = [
+      `[JAPA ĐÀ NẴNG] Xác nhận đặt bàn #${res.id}`,
+      `- Khách hàng: ${res.customerName} (${res.phone})`,
+      `- Thời gian: ${res.time} ngày ${res.date}`,
+      `- Số khách: ${res.guests} khách`,
+    ];
+    if (res.specialRequest) {
+      lines.push(`- Ghi chú: ${res.specialRequest}`);
+    }
+    return lines.join('\n');
+  };
+
+  const fallbackCopy = (text: string): boolean => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
+  const copyTextToClipboard = (text: string) => {
+    // Copy synchronously first while current tab definitely has focus
+    const ok = fallbackCopy(text);
+    if (!ok && navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(text).catch(() => {});
+    } else if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(text).catch(() => {});
+    }
+  };
+
+  const copyZaloMessage = (res: ReservationRecord) => {
+    copyTextToClipboard(buildZaloMessage(res));
+    setZaloCopied(true);
+    window.setTimeout(() => setZaloCopied(false), 5000);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerName.trim() || !phone.trim() || submitting) return;
     setErrorMsg('');
     setSubmitting(true);
+
+    // Pre-copy draft synchronously & open tab inside user gesture so popup/clipboard aren't blocked
+    const draftSummary = [
+      `[JAPA ĐÀ NẴNG] Đặt bàn`,
+      `- Khách hàng: ${customerName.trim()} (${phone.trim()})`,
+      `- Thời gian: ${time} ngày ${date}`,
+      `- Số khách: ${guests} khách`,
+      ...(specialRequest.trim() ? [`- Ghi chú: ${specialRequest.trim()}`] : []),
+    ].join('\n');
+    copyTextToClipboard(draftSummary);
+    const zaloWin = window.open('about:blank', '_blank');
 
     try {
       const created = await createReservationApi({
@@ -112,7 +173,18 @@ export const HomeReservationSection: React.FC<HomeReservationSectionProps> = ({
       });
       setConfirmed(created);
       onConfirmReservation?.(created);
+
+      // Update clipboard with exact #RES-xxxx code and redirect opened tab to Zalo
+      copyZaloMessage(created);
+      if (zaloWin && !zaloWin.closed) {
+        zaloWin.location.href = JAPA_INFO.zaloUrl;
+      } else {
+        window.open(JAPA_INFO.zaloUrl, '_blank', 'noopener,noreferrer');
+      }
     } catch (err) {
+      if (zaloWin && !zaloWin.closed) {
+        zaloWin.close();
+      }
       setErrorMsg(
         err instanceof Error
           ? err.message
@@ -130,42 +202,45 @@ export const HomeReservationSection: React.FC<HomeReservationSectionProps> = ({
     setEmail('');
     setSpecialRequest('');
     setErrorMsg('');
+    setZaloCopied(false);
   };
 
   return (
     <section id="dat-ban" className="relative bg-[#0B0706] border-t border-[#D49B27]/15">
       <div className="grid grid-cols-1 lg:grid-cols-12 lg:min-h-[540px]">
-        {/* Left: Full-bleed JAPA photo with bottom-left title & contact overlay */}
-        <div className="relative lg:col-span-5 min-h-[260px] sm:min-h-[340px] lg:min-h-full overflow-hidden bg-[#0A0605]">
-          <img
-            src="/assets/moments/moment-7.jpg"
-            alt="Không gian nhà hàng JAPA 187 Đường 30/4, Đà Nẵng"
-            loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover object-[72%_center] brightness-[0.88] contrast-[1.04]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/15" />
+        {/* Left: Keep full image width by expanding column to 6 cols while offsetting from left edge */}
+        <div className="lg:col-span-6 lg:pl-16 xl:pl-28 2xl:pl-36">
+          <div className="relative min-h-[260px] sm:min-h-[340px] lg:h-full overflow-hidden bg-[#0A0605]">
+            <img
+              src="/assets/moments/moment-7.jpg"
+              alt="Không gian nhà hàng JAPA 187 Đường 30/4, Đà Nẵng"
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover object-[72%_center] brightness-[0.88] contrast-[1.04]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/15" />
 
-          <div className="relative h-full flex flex-col justify-end p-6 sm:p-8 lg:p-10 space-y-1.5">
-            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl text-[#FFFFFF] font-medium tracking-tight drop-shadow">
-              Đặt bàn tại JAPA
-            </h2>
-            <p className="text-xs sm:text-sm text-[#E5DDD2] drop-shadow">
-              187 Đường 30/4, Đà Nẵng
-            </p>
-            <p className="text-xs sm:text-sm text-[#E5DDD2] drop-shadow">
-              Gọi nhanh{' '}
-              <a
-                href={JAPA_INFO.phoneHref}
-                className="text-[#F7D774] hover:underline font-medium whitespace-nowrap"
-              >
-                {JAPA_INFO.phone}
-              </a>
-            </p>
+            <div className="relative h-full flex flex-col justify-end p-6 sm:p-8 lg:p-10 space-y-1.5">
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl text-[#FFFFFF] font-medium tracking-tight drop-shadow">
+                Đặt bàn tại JAPA
+              </h2>
+              <p className="text-xs sm:text-sm text-[#E5DDD2] drop-shadow">
+                187 Đường 30/4, Đà Nẵng
+              </p>
+              <p className="text-xs sm:text-sm text-[#E5DDD2] drop-shadow">
+                Gọi nhanh{' '}
+                <a
+                  href={JAPA_INFO.phoneHref}
+                  className="text-[#F7D774] hover:underline font-medium whitespace-nowrap"
+                >
+                  {JAPA_INFO.phone}
+                </a>
+              </p>
+            </div>
           </div>
         </div>
 
         {/* Right: Clean minimalist reservation form */}
-        <div className="lg:col-span-7 flex items-center justify-center px-5 py-10 sm:px-10 sm:py-14 lg:px-16">
+        <div className="lg:col-span-6 flex items-center justify-center px-5 py-10 sm:px-10 sm:py-14 lg:px-10 xl:px-14">
           {confirmed ? (
             <div className="w-full max-w-xl bg-[#120C09] border border-emerald-500/40 rounded-lg p-6 sm:p-8 text-center space-y-5">
               <div className="w-12 h-12 mx-auto rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
@@ -201,22 +276,48 @@ export const HomeReservationSection: React.FC<HomeReservationSectionProps> = ({
               </div>
 
               <div className="flex flex-wrap justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  className="px-5 py-2.5 rounded bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold cursor-pointer transition-colors"
-                >
-                  Đặt bàn khác
-                </button>
                 <a
                   href={JAPA_INFO.zaloUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-5 py-2.5 rounded border border-[#D49B27]/50 text-[#FDE68A] hover:bg-[#D49B27] hover:text-[#0A0605] text-xs font-semibold transition-colors"
+                  onClick={() => copyZaloMessage(confirmed)}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-[#D49B27] hover:bg-[#E5B84B] text-[#0A0605] text-xs font-bold transition-colors cursor-pointer"
                 >
-                  Nhắn Zalo xác nhận
+                  <span>Nhắn Zalo (tự chép nội dung)</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
                 </a>
+                <button
+                  type="button"
+                  onClick={() => copyZaloMessage(confirmed)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-white/15 hover:border-[#F7D774] text-[#E2D8C9] hover:text-[#F7D774] text-xs font-medium cursor-pointer transition-colors"
+                >
+                  {zaloCopied ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      <span className="text-emerald-300">Đã chép</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Chép nội dung</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="px-4 py-2.5 rounded bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold cursor-pointer transition-colors"
+                >
+                  Đặt bàn khác
+                </button>
               </div>
+
+              {zaloCopied && (
+                <p className="text-[11px] text-emerald-300">
+                  ✓ Đã chép sẵn thông tin đặt bàn — quý khách chỉ cần dán (Ctrl+V / Dán) vào khung
+                  chat Zalo để gửi!
+                </p>
+              )}
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="w-full max-w-xl space-y-4">
@@ -309,9 +410,8 @@ export const HomeReservationSection: React.FC<HomeReservationSectionProps> = ({
                   className="inline-flex items-center gap-1 text-xs text-[#E5C267] hover:text-[#FDE68A] transition-colors cursor-pointer"
                 >
                   <ChevronRight
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                      showExtras ? 'rotate-90' : ''
-                    }`}
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${showExtras ? 'rotate-90' : ''
+                      }`}
                   />
                   <span>Thêm yêu cầu (email, dịp đặc biệt, ghi chú)</span>
                 </button>
